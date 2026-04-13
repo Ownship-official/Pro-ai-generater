@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Dynamic Meta (Preview) -->
+<title id="pageTitle">QR Preview</title>
+<meta property="og:title" id="ogTitle" content="QR Preview">
+<meta property="og:description" content="Scan to open link">
+<meta property="og:type" content="website">
+
+<style>
+body{
+  font-family:sans-serif;
+  background:#0f172a;
+  color:#fff;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+.box{
+  background:#1e293b;
+  padding:20px;
+  border-radius:15px;
+  width:320px;
+  text-align:center;
+}
+input{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border:none;
+  border-radius:8px;
+}
+button{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border:none;
+  border-radius:8px;
+  background:#7c3aed;
+  color:#fff;
+}
+img{
+  width:180px;
+  margin-top:10px;
+}
+a{
+  color:#22c55e;
+  display:block;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h3>🌐 QR Preview Pro</h3>
+
+  <input id="name" placeholder="Enter Name (Preview Title)">
+  <input id="link" placeholder="Enter Link">
+
+  <button onclick="generateQR()">Generate QR</button>
+
+  <div id="qr"></div>
+</div>
+
+<script>
+function generateQR(){
+  let name=document.getElementById("name").value.trim();
+  let link=document.getElementById("link").value.trim();
+
+  if(!name || !link){
+    alert("Fill all fields");
+    return;
+  }
+
+  // create preview URL with params
+  let previewURL = window.location.origin + window.location.pathname +
+    `?name=${encodeURIComponent(name)}&link=${encodeURIComponent(link)}`;
+
+  let qrUrl=`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(previewURL)}`;
+
+  document.getElementById("qr").innerHTML=`
+    <img src="${qrUrl}">
+    <a href="${previewURL}" target="_blank">🔗 Open Preview Page</a>
+  `;
+}
+
+/* READ URL PARAMS FOR PREVIEW */
+const params=new URLSearchParams(window.location.search);
+
+if(params.get("name")){
+  let name=params.get("name");
+  let link=params.get("link");
+
+  document.getElementById("pageTitle").innerText=name;
+  document.getElementById("ogTitle").setAttribute("content",name);
+
+  document.body.innerHTML=`
+    <div style="text-align:center">
+      <h2>${name}</h2>
+      <a href="${link}" target="_blank">Open Link</a>
+    </div>
+  `;
+}
+</script>
+
+</body>
+</html>
